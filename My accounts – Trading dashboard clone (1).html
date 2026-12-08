@@ -96,7 +96,7 @@ main{padding:0 16px 80px}h1{font-size:34px}.top{margin:40px 0 24px}.acct{padding
 </style>
 </head>
 <body>
-<header><div style="display:flex;align-items:center;gap:8px"><button class="ic burger" id="burger"><i class="ii" data-i="menu"></i></button><div class="logo">tradex</div></div>
+<header><div style="display:flex;align-items:center;gap:8px"><button class="ic burger" id="burger"><i class="ii" data-i="menu"></i></button><div class="logo">Exness</div></div>
 <div class="hr"><span class="bal"><i class="ii" data-i="wallet"></i><span id="tot">0.00 USD</span></span>
 <button class="ic" id="theme" title="Theme"><i class="ii" id="themeI" data-i="sun"></i></button>
 <button class="ic hide-m" title="Language"><i class="ii" data-i="globe"></i></button>
@@ -118,7 +118,7 @@ main{padding:0 16px 80px}h1{font-size:34px}.top{margin:40px 0 24px}.acct{padding
 
 <dialog id="dlg"><h3 id="dt"></h3><div id="df"></div><div class="err" id="de"></div>
 <div class="dact"><button id="dc">Cancel</button><button id="dok" style="background:var(--accent);color:var(--accent-t)">Confirm</button></div></dialog>
-<div class="chat"><div class="cmsg" id="cmsg"><button class="cx" id="cx"><i class="ii" data-i="x"></i></button>Hi, I'm the new and improved Tradex Assistant. Ask me something</div><button class="cfab" id="cfab"><i class="ii" data-i="chat"></i></button></div>
+<div class="chat"><div class="cmsg" id="cmsg"><button class="cx" id="cx"><i class="ii" data-i="x"></i></button>Hi, I'm the new and improved Exness Assistant. Ask me something</div><button class="cfab" id="cfab"><i class="ii" data-i="chat"></i></button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -213,10 +213,10 @@ $("#list").onclick=e=>{
     const v=+$("#f1").value;if(!(v>0))return"Enter a valid amount.";if(a==="withdraw"&&v>x.bal)return"Insufficient funds.";x.bal+=a==="deposit"?v:-v;render();toast((a==="deposit"?"Deposited ":"Withdrew ")+fmt(v)+" USD")});
 };
 const MENU=[
-{k:"Trading",i:"candles",c:[["Accounts"],["Performance"],["Order history"],["Tradex Terminal","ext"]]},
+{k:"Trading",i:"candles",c:[["Accounts"],["Performance"],["Order history"],["Exness Terminal","ext"]]},
 {k:"Payments & wallet",i:"wallet",c:[["Deposit"],["Withdrawal"],["Transfer","new"],["Transaction history"],["Funding wallet"]]},
 {k:"Insights",i:"doc",c:[["Market news"],["Economic calendar"],["Analyst views"]]},
-{k:"Tradex benefits",i:"award",c:[["Rewards"],["VIP status"]]},
+{k:"Exness benefits",i:"award",c:[["Rewards"],["VIP status"]]},
 {k:"Support hub",i:"heart"},
 {k:"Profile",i:"user",c:[["Personal info"],["Security"],["Verification"]]}];
 let cur="Accounts";const openSec={"Trading":true,"Payments & wallet":true};
@@ -228,7 +228,7 @@ function renderNav(){
   }).join("")+`<div class="ref">${I("users")}<div>Refer traders, earn rewards<small>Invite friends to join</small></div></div>`;
 }
 function go(name){
-  if(name==="Tradex Terminal"){toast("Opening terminal… (mock)");return}
+  if(name==="Exness Terminal"){toast("Opening terminal… (mock)");return}
   cur=name;const a=name==="Accounts";
   MENU.forEach(s=>{if(s.c&&s.c.some(c=>c[0]===name))openSec[s.k]=true});
   $("#accView").style.display=a?"":"none";$("#otherView").style.display=a?"none":"";
@@ -280,7 +280,7 @@ Rewards:()=>'<div class="pg">'+[["Cashback","Earn back part of your trading cost
 "Personal info":()=>{const d=PF.filter(f=>PI[f[1]]).length;return `<div class="kc fm" style="max-width:640px"><small>Profile completion ${Math.round(d/PF.length*100)}%</small><div class="bar"><i style="width:${d/PF.length*100}%"></i></div>${PF.map(f=>`<label>${f[0]}</label><input id="p_${f[1]}" type="${f[2]||"text"}" value="${PI[f[1]]||""}">`).join("")}<button style="background:var(--accent);color:var(--accent-t)" data-act="psave">Save</button></div>`},
 Security:()=>`<div class="kc" style="max-width:640px"><div class="rw"><span>Two-step verification<small>Extra protection when you sign in</small></span><button class="sw ${SEC.t?"on":""}" data-act="sw" aria-label="Toggle two-step verification"></button></div><div class="rw" style="border:0"><span>Trading password<small>Change it from your account card</small></span><button data-go="Accounts">Open accounts</button></div></div><h2 class="h2 f">Login history</h2>${tbl(["Date","Device","Status"],[[new Date().toLocaleString("en-GB"),"This browser","Current session"]],"")}`,
 Verification:()=>PV.map((v,i)=>`<div class="kc rw" style="margin-bottom:14px"><span><b style="font-size:19px">${v[0]}</b><small>${v[1]}</small></span><span style="display:flex;gap:12px;align-items:center">${tag(VS[i]||"Not started")}${VS[i]?"":`<button data-act="ver" data-i="${i}">Upload</button>`}</span></div>`).join(""),
-"Refer traders":()=>`<div class="kc fm" style="max-width:640px"><small>Your referral link</small><b style="display:block;margin:8px 0 16px;word-break:break-all">tradex.example/ref/${REF}</b><button data-act="copyref">${I("copy")}Copy link</button></div><div style="margin-top:20px">${kpi([["Referrals","0"],["Active traders","0"],["Commission","0.00 USD"]])}</div>`};
+"Refer traders":()=>`<div class="kc fm" style="max-width:640px"><small>Your referral link</small><b style="display:block;margin:8px 0 16px;word-break:break-all">exness.example/ref/${REF}</b><button data-act="copyref">${I("copy")}Copy link</button></div><div style="margin-top:20px">${kpi([["Referrals","0"],["Active traders","0"],["Commission","0.00 USD"]])}</div>`};
 function obClick(e){
  const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return 1}
  const s=e.target.closest("[data-sub]");if(s){S[s.dataset.sub]=s.dataset.v;renderOther(cur);return 1}
@@ -293,7 +293,7 @@ function obClick(e){
  else if(k==="psave"){PF.forEach(f=>PI[f[1]]=$("#p_"+f[1]).value.trim());renderOther(cur);toast("Profile saved")}
  else if(k==="sw"){SEC.t=!SEC.t;renderOther(cur)}
  else if(k==="ver"){VS[a.dataset.i]="In review";renderOther(cur);toast("Document received (mock)")}
- else if(k==="copyref"){navigator.clipboard&&navigator.clipboard.writeText("tradex.example/ref/"+REF).catch(()=>{});toast("Link copied")}
+ else if(k==="copyref"){navigator.clipboard&&navigator.clipboard.writeText("exness.example/ref/"+REF).catch(()=>{});toast("Link copied")}
  return 1}
 function closeNav(){$("#nav").classList.remove("open");$("#scrim").classList.remove("on")}
 $("#nav").onclick=e=>{
@@ -310,7 +310,7 @@ const hb=t=>document.querySelector('[title="'+t+'"]');
 hb("Help").onclick=()=>go("Support hub");
 hb("Notifications").onclick=()=>modal("Notifications",'<p class="mu">You have no new notifications.</p>',null);
 hb("Language").onclick=()=>modal("Language",`<label>Language</label><select id="lg"><option>English</option><option>Kiswahili</option><option>Français</option></select>`,()=>toast("Language saved (mock)"));
-hb("Apps").onclick=()=>modal("Tradex apps",`<div class="rw"><span>Tradex Terminal</span>${I("ext")}</div><div class="rw"><span>Tradex Trade app</span>${I("ext")}</div><div class="rw"><span>Tradex Academy</span>${I("ext")}</div>`,null);
+hb("Apps").onclick=()=>modal("Exness apps",`<div class="rw"><span>Exness Terminal</span>${I("ext")}</div><div class="rw"><span>Exness Trade app</span>${I("ext")}</div><div class="rw"><span>Exness Academy</span>${I("ext")}</div>`,null);
 $("#nav").addEventListener("click",e=>{if(e.target.closest(".ref"))go("Refer traders")});
 $("#cx").onclick=()=>{$("#cmsg").style.display="none"};
 $("#cfab").onclick=()=>toast("Assistant coming soon (mock)");

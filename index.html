@@ -91,12 +91,57 @@ dialog input,dialog select{width:100%;font:inherit;padding:12px;border:1px solid
 @media(max-width:820px){.kp{grid-template-columns:1fr 1fr}}
 @media(max-width:820px){.pg{grid-template-columns:1fr}.pm{padding:22px;gap:16px}.ph{flex-wrap:wrap}.ph b{font-size:20px}.pb p{font-size:16px}.h2{font-size:26px;margin-top:36px}}
 @media(max-width:820px){nav{position:fixed;z-index:20;top:0;bottom:0;left:0;height:100%;max-height:none;transform:translateX(-100%);transition:transform .2s;width:min(320px,86vw);padding-top:calc(16px + env(safe-area-inset-top,0px))}nav.open{transform:none}.scrim.on{display:block}.burger{display:inline-flex}
-main{padding:0 16px 80px}h1{font-size:34px}.top{margin:40px 0 24px}.acct{padding:20px}.acct.grid{width:100%;margin-right:0!important}.stats{grid-template-columns:1fr}.big{font-size:42px}.bal{display:none}
+main{padding:0 16px 80px}h1{font-size:34px}.top{margin:40px 0 24px}.acct{padding:16px}.acct.grid{width:100%;margin-right:0!important}.stats{grid-template-columns:1fr}.big{font-size:36px}.bal{display:none}
 .banner{padding:16px;gap:12px}.bi{width:44px;height:44px}.bi .i{width:22px;height:22px}.bt{font-size:16px}.ba button{padding:12px 18px}.cmsg{display:none}.hr .hide-m{display:none}}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+@media(max-width:820px){
+ header{padding:10px 12px}
+ header>div:first-child{gap:6px}
+ header .logo{font-size:34px}
+ header .ic{width:38px;height:38px;padding:7px}
+ header .hr{gap:4px}
+ .hr .i{width:20px;height:20px}
+ .row{align-items:stretch}
+ .row>.seg{width:100%}
+ .row>.seg button{flex:1}
+ .tools{width:100%;justify-content:space-between}
+ .tools .sel{flex:1;min-width:0}
+ .tools .sel select{width:100%}
+ .tools .seg.v{flex:none}
+ .banner{flex-wrap:wrap}
+ .banner .bt{min-width:0;flex:1 1 calc(100% - 56px)}
+ .ba{margin-left:56px;width:calc(100% - 56px)}
+ .ba button{flex:1;padding:12px}
+ .acct .h{align-items:flex-start;gap:8px}
+ .acct .h>div{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+ .acct .h .tag{margin-right:0}
+ .acct .h .id{margin-left:4px}
+ .line{align-items:flex-start}
+ .acts{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .acts button{width:100%;min-width:0;padding:11px 8px}
+ .acts button:last-child{width:44px;justify-self:start}
+ .stats{padding:14px 16px;gap:12px}
+ .foot{gap:14px}
+ .chat{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .cfab{width:56px;height:56px}
+ .cfab .i{width:28px;height:28px}
+}
+@media(max-width:360px){
+ header .logo{font-size:30px}
+ header .hr .ic[title="Help"]{display:none}
+ header .ic{width:36px;height:36px;padding:6px}
+ .banner{padding:14px 12px}
+ .bt{font-size:15px}
+ .ba{margin-left:0;width:100%}
+ .top{gap:12px}
+ h1{font-size:30px}
+ .big{font-size:32px}
+ .acct{padding:14px}
+}
 </style>
 </head>
 <body>
-<header><div style="display:flex;align-items:center;gap:8px"><button class="ic burger" id="burger"><i class="ii" data-i="menu"></i></button><div class="logo">tradex</div></div>
+<header><div style="display:flex;align-items:center;gap:8px"><button class="ic burger" id="burger"><i class="ii" data-i="menu"></i></button><div class="logo">exness</div></div>
 <div class="hr"><span class="bal"><i class="ii" data-i="wallet"></i><span id="tot">0.00 USD</span></span>
 <button class="ic" id="theme" title="Theme"><i class="ii" id="themeI" data-i="sun"></i></button>
 <button class="ic hide-m" title="Language"><i class="ii" data-i="globe"></i></button>
@@ -106,7 +151,6 @@ main{padding:0 16px 80px}h1{font-size:34px}.top{margin:40px 0 24px}.acct{padding
 <button class="ic" id="prof" title="Profile"><i class="ii" data-i="user"></i></button></div></header>
 <div class="layout"><nav id="nav"></nav><div class="scrim" id="scrim"></div>
 <div style="flex:1;min-width:0">
-<div class="banner"><div class="bi"><i class="ii" data-i="user"></i></div><span class="bt">Hello. Fill in your account details to make your first deposit</span><div class="ba"><button id="learn">Learn more</button><button id="complete" style="background:var(--accent);color:var(--accent-t)">Complete</button></div></div>
 <main id="accView">
 <div class="top"><h1>My accounts</h1><button id="create"><i class="ii" data-i="plus"></i>Create account</button></div>
 <div class="row"><div class="seg"><button class="on" data-t="real">Real</button><button data-t="demo">Demo</button></div>
@@ -118,7 +162,7 @@ main{padding:0 16px 80px}h1{font-size:34px}.top{margin:40px 0 24px}.acct{padding
 
 <dialog id="dlg"><h3 id="dt"></h3><div id="df"></div><div class="err" id="de"></div>
 <div class="dact"><button id="dc">Cancel</button><button id="dok" style="background:var(--accent);color:var(--accent-t)">Confirm</button></div></dialog>
-<div class="chat"><div class="cmsg" id="cmsg"><button class="cx" id="cx"><i class="ii" data-i="x"></i></button>Hi, I'm the new and improved Tradex Assistant. Ask me something</div><button class="cfab" id="cfab"><i class="ii" data-i="chat"></i></button></div>
+<div class="chat"><div class="cmsg" id="cmsg"><button class="cx" id="cx"><i class="ii" data-i="x"></i></button>Hi, I'm the new and improved Exness Assistant. Ask me something</div><button class="cfab" id="cfab"><i class="ii" data-i="chat"></i></button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -161,8 +205,21 @@ const I=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>
 const hyd=()=>document.querySelectorAll("[data-i]").forEach(e=>{e.innerHTML=I(e.dataset.i)});
 let tab="real",view="list",sort="new",seq=0;
 const rnd=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join("");
-const mk=(type,kind,bal=0,lev="1:200")=>({id:"134"+rnd(6),type,kind,bal,lev,server:(kind==="real"?"Real":"Demo")+rnd(1),t:++seq,open:true});
+const mk=(type,kind,bal=0,lev="1:200")=>({id:"134"+rnd(6),type,kind,bal,lev,server:(kind==="real"?"Real":"Demo")+rnd(1),t:++seq,open:true,bridgePositions:[],bridgePending:[],bridgeProfit:0,bridgeEquity:bal,bridgeFreeMargin:bal});
 const accts=[mk("Standard","real"),mk("Standard","demo",10000)];
+let mt5Popup=null;
+function openDemoTerminal(demo){
+ const mt5Url=new URL("http://127.0.0.1:3000/");
+ mt5Url.searchParams.set("exnessAccount","demo");
+ mt5Url.searchParams.set("exnessLogin",demo.id);
+ mt5Url.searchParams.set("exnessServer","Server-MT5"+demo.server);
+ mt5Popup=window.open(mt5Url.toString(), "ExnessMT5Demo");
+ if(!mt5Popup){toast("Allow pop-ups to open the MT5 Demo terminal.");return}
+ const request=()=>{if(mt5Popup&&!mt5Popup.closed)mt5Popup.postMessage({type:"exness-demo-account-request",accountKind:"demo",login:demo.id},"*")};
+ setTimeout(request,500);
+ setTimeout(request,1500);
+ toast("Opened Exness Demo in the MT5 paper terminal");
+}
 const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
 function render(){
@@ -176,7 +233,7 @@ function render(){
    <div class="line"><div class="big">${i}<small>.${d}</small> <em>USD</em></div>
    <div class="acts"><button class="trade" data-a="trade">${I("candles")}Trade</button><button data-a="deposit">${I("dep")}Deposit</button><button data-a="withdraw">${I("wd")}Withdraw</button><button data-a="transfer">${I("xfer")}Transfer</button><button data-a="more" aria-label="More">${I("more")}</button></div></div>
    <div class="body ${x.open?"":"hide"}">
-   <div class="stats"><div>Floating P/L<b>0.00 USD</b></div><div>Free margin<b>${fmt(x.bal)} USD</b></div><div>Equity<b>${fmt(x.bal)} USD</b></div><div>Max leverage<b>${x.lev}</b></div></div>
+   <div class="stats"><div>Floating P/L<b>${fmt(x.bridgeProfit||0)} USD</b></div><div>Free margin<b>${fmt(x.bridgeFreeMargin??x.bal)} USD</b></div><div>Equity<b>${fmt(x.bridgeEquity??x.bal)} USD</b></div><div>Open positions<b>${x.bridgePositions?.length||0}</b></div><div>Max leverage<b>${x.lev}</b></div></div>
    <div class="foot"><span>Server <b>Server-MT5${x.server}</b><button data-a="copy" data-v="Server-MT5${x.server}" aria-label="Copy server">${I("copy")}</button></span>
    <span>MT5 login <b>${x.id}</b><button data-a="copy" data-v="${x.id}" aria-label="Copy login">${I("copy")}</button></span><button data-a="pwd" style="color:var(--text);gap:8px">${I("pen")}Change trading password</button></div></div>
   </div>`}).join(""):`<div class="empty">No ${tab} accounts yet. Create one to get started.</div>`;
@@ -198,9 +255,13 @@ $("#create").onclick=()=>modal("Create account",`<label>Account kind</label><sel
 $("#list").onclick=e=>{
   const b=e.target.closest("button[data-a]");if(!b)return;
   const x=accts.find(y=>y.id===b.closest(".acct").dataset.id),a=b.dataset.a;
+  if(x.kind==="real"&&["deposit","withdraw","transfer"].includes(a)){toast("Blocked: Real account funding and transfers are not available in paper-trading mode.");return}
   if(a==="toggle"){x.open=!x.open;render()}
   else if(a==="copy"){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.v).catch(()=>{});toast("Copied")}
-  else if(a==="trade")toast("Launching terminal… (mock)");
+  else if(a==="trade"){
+    if(x.kind==="real"){toast("Blocked: paper trading is available only for the Demo account.");return}
+    openDemoTerminal(x);
+  }
   else if(a==="more")toast("More options (mock)");
   else if(a==="deposit")go("Deposit");
   else if(a==="withdraw")go("Withdrawal");
@@ -213,10 +274,10 @@ $("#list").onclick=e=>{
     const v=+$("#f1").value;if(!(v>0))return"Enter a valid amount.";if(a==="withdraw"&&v>x.bal)return"Insufficient funds.";x.bal+=a==="deposit"?v:-v;render();toast((a==="deposit"?"Deposited ":"Withdrew ")+fmt(v)+" USD")});
 };
 const MENU=[
-{k:"Trading",i:"candles",c:[["Accounts"],["Performance"],["Order history"],["Tradex Terminal","ext"]]},
+{k:"Trading",i:"candles",c:[["Accounts"],["Performance"],["Order history"],["Exness Terminal","ext"]]},
 {k:"Payments & wallet",i:"wallet",c:[["Deposit"],["Withdrawal"],["Transfer","new"],["Transaction history"],["Funding wallet"]]},
 {k:"Insights",i:"doc",c:[["Market news"],["Economic calendar"],["Analyst views"]]},
-{k:"Tradex benefits",i:"award",c:[["Rewards"],["VIP status"]]},
+{k:"Exness benefits",i:"award",c:[["Rewards"],["VIP status"]]},
 {k:"Support hub",i:"heart"},
 {k:"Profile",i:"user",c:[["Personal info"],["Security"],["Verification"]]}];
 let cur="Accounts";const openSec={"Trading":true,"Payments & wallet":true};
@@ -228,7 +289,12 @@ function renderNav(){
   }).join("")+`<div class="ref">${I("users")}<div>Refer traders, earn rewards<small>Invite friends to join</small></div></div>`;
 }
 function go(name){
-  if(name==="Tradex Terminal"){toast("Opening terminal… (mock)");return}
+  if(name==="Exness Terminal"){
+    const demo=accts.find(x=>x.kind==="demo");
+    if(!demo){toast("Create a Demo account to open paper trading.");return}
+    openDemoTerminal(demo);
+    return
+  }
   cur=name;const a=name==="Accounts";
   MENU.forEach(s=>{if(s.c&&s.c.some(c=>c[0]===name))openSec[s.k]=true});
   $("#accView").style.display=a?"":"none";$("#otherView").style.display=a?"none":"";
@@ -263,6 +329,29 @@ const pl=v=>`<span style="color:${v<0?"#d33":"#1a9b4b"}">${v>0?"+":""}${fmt(v)}<
 const ords=()=>S.oh==="demo"?ORD:[];
 const tag=(t,c)=>`<span class="vp" style="background:var(--panel);color:${c||"var(--mute)"}">${t}</span>`;
 const note='<p class="mu">Sample data for layout only.</p>';
+window.addEventListener("message",event=>{
+ const allowedOrigin=event.origin==="http://localhost:3000"||event.origin==="http://127.0.0.1:3000";
+ if(!allowedOrigin||(mt5Popup&&event.source!==mt5Popup))return;
+ const payload=event.data;
+ if(!payload||payload.accountKind!=="demo"||payload.login===undefined)return;
+ const demo=accts.find(x=>x.kind==="demo"&&String(x.id)==String(payload.login));
+ if(!demo)return;
+ if(typeof payload.balance==="number"){
+  demo.bal=payload.balance;
+  if(typeof payload.equity==="number")demo.bridgeEquity=payload.equity;
+  if(typeof payload.freeMargin==="number")demo.bridgeFreeMargin=payload.freeMargin;
+  if(typeof payload.profit==="number")demo.bridgeProfit=payload.profit;
+ }
+ if(Array.isArray(payload.positions))demo.bridgePositions=payload.positions;
+ if(Array.isArray(payload.pending))demo.bridgePending=payload.pending;
+ if(payload.type==="exness-demo-deal-closed"&&payload.deal){
+  const d=payload.deal;
+  ORD.unshift(["#"+d.id,d.symbol,d.type==="buy"?"Buy":"Sell",d.volume,d.price.toFixed(d.symbol==="USDJPY"?3:5),d.closePrice.toFixed(d.symbol==="USDJPY"?3:5),d.profit,new Date(d.closeTime).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})]);
+  toast("Demo trade closed: "+(d.profit>=0?"+":"")+fmt(d.profit)+" USD");
+ }
+ if(payload.type==="exness-demo-order-opened")toast("Demo order opened in MT5");
+ render();
+});
 const PAGES={
 Performance:()=>{const o=ords(),p=o.reduce((s,x)=>s+x[6],0),w=o.filter(x=>x[6]>0).length,vol=o.reduce((s,x)=>s+x[3],0),mx=Math.max(1,...o.map(x=>Math.abs(x[6])));
  return sub("oh",[["real","Real"],["demo","Demo"]])+kpi([["Profit / loss",pl(p)+" USD"],["Orders",o.length],["Volume (lots)",vol.toFixed(2)],["Win rate",(o.length?Math.round(w/o.length*100):0)+"%"]])+`<div class="kc" style="margin-top:20px"><small>Profit by order · updated every 20 minutes</small><div class="bars">${o.length?o.map(x=>`<i style="height:${Math.max(6,Math.abs(x[6])/mx*100)}%;background:${x[6]<0?"#d33":"#1a9b4b"}" title="${x[1]} ${x[6]}"></i>`).join(""):'<span class="mu">No closed orders yet</span>'}</div></div>`+(o.length?note:"")},
@@ -280,20 +369,20 @@ Rewards:()=>'<div class="pg">'+[["Cashback","Earn back part of your trading cost
 "Personal info":()=>{const d=PF.filter(f=>PI[f[1]]).length;return `<div class="kc fm" style="max-width:640px"><small>Profile completion ${Math.round(d/PF.length*100)}%</small><div class="bar"><i style="width:${d/PF.length*100}%"></i></div>${PF.map(f=>`<label>${f[0]}</label><input id="p_${f[1]}" type="${f[2]||"text"}" value="${PI[f[1]]||""}">`).join("")}<button style="background:var(--accent);color:var(--accent-t)" data-act="psave">Save</button></div>`},
 Security:()=>`<div class="kc" style="max-width:640px"><div class="rw"><span>Two-step verification<small>Extra protection when you sign in</small></span><button class="sw ${SEC.t?"on":""}" data-act="sw" aria-label="Toggle two-step verification"></button></div><div class="rw" style="border:0"><span>Trading password<small>Change it from your account card</small></span><button data-go="Accounts">Open accounts</button></div></div><h2 class="h2 f">Login history</h2>${tbl(["Date","Device","Status"],[[new Date().toLocaleString("en-GB"),"This browser","Current session"]],"")}`,
 Verification:()=>PV.map((v,i)=>`<div class="kc rw" style="margin-bottom:14px"><span><b style="font-size:19px">${v[0]}</b><small>${v[1]}</small></span><span style="display:flex;gap:12px;align-items:center">${tag(VS[i]||"Not started")}${VS[i]?"":`<button data-act="ver" data-i="${i}">Upload</button>`}</span></div>`).join(""),
-"Refer traders":()=>`<div class="kc fm" style="max-width:640px"><small>Your referral link</small><b style="display:block;margin:8px 0 16px;word-break:break-all">tradex.example/ref/${REF}</b><button data-act="copyref">${I("copy")}Copy link</button></div><div style="margin-top:20px">${kpi([["Referrals","0"],["Active traders","0"],["Commission","0.00 USD"]])}</div>`};
+"Refer traders":()=>`<div class="kc fm" style="max-width:640px"><small>Your referral link</small><b style="display:block;margin:8px 0 16px;word-break:break-all">exness.example/ref/${REF}</b><button data-act="copyref">${I("copy")}Copy link</button></div><div style="margin-top:20px">${kpi([["Referrals","0"],["Active traders","0"],["Commission","0.00 USD"]])}</div>`};
 function obClick(e){
  const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return 1}
  const s=e.target.closest("[data-sub]");if(s){S[s.dataset.sub]=s.dataset.v;renderOther(cur);return 1}
  const h=e.target.closest("[data-help]");if(h){toast("Opening “"+h.dataset.help+"” (mock)");return 1}
  const a=e.target.closest("[data-act]");if(!a)return 0;const k=a.dataset.act;
  if(k==="xfer"){const f=accts.find(x=>x.id===$("#tf1").value),t=accts.find(x=>x.id===$("#tf2").value),v=+$("#tf3").value,er=$("#tfe");
-  er.textContent=f.id===t.id?"Choose two different accounts.":f.kind!==t.kind?"Real and demo accounts can’t exchange funds.":(!(v>0)||v>f.bal)?"Enter a valid amount within the balance.":"";
+  er.textContent=f.id===t.id?"Choose two different accounts.":f.kind==="real"||t.kind==="real"?"Blocked: Real account transfers are not available in paper-trading mode.":f.kind!==t.kind?"Real and demo accounts can’t exchange funds.":(!(v>0)||v>f.bal)?"Enter a valid amount within the balance.":"";
   if(er.textContent)return 1;f.bal-=v;t.bal+=v;logTx("Transfer",f.id,t.id,v);render();go("Transaction history");toast("Transferred "+fmt(v)+" USD")}
  else if(k==="ticket")modal("Create ticket",`<label>Subject</label><input id="tks"><label>Message</label><input id="tkm">`,()=>{const t=$("#tks").value.trim();if(!t)return"Add a subject.";TK.unshift(["#"+(1000+TK.length+1),t,"Open"]);renderOther(cur);toast("Ticket created")});
  else if(k==="psave"){PF.forEach(f=>PI[f[1]]=$("#p_"+f[1]).value.trim());renderOther(cur);toast("Profile saved")}
  else if(k==="sw"){SEC.t=!SEC.t;renderOther(cur)}
  else if(k==="ver"){VS[a.dataset.i]="In review";renderOther(cur);toast("Document received (mock)")}
- else if(k==="copyref"){navigator.clipboard&&navigator.clipboard.writeText("tradex.example/ref/"+REF).catch(()=>{});toast("Link copied")}
+ else if(k==="copyref"){navigator.clipboard&&navigator.clipboard.writeText("exness.example/ref/"+REF).catch(()=>{});toast("Link copied")}
  return 1}
 function closeNav(){$("#nav").classList.remove("open");$("#scrim").classList.remove("on")}
 $("#nav").onclick=e=>{
@@ -310,13 +399,36 @@ const hb=t=>document.querySelector('[title="'+t+'"]');
 hb("Help").onclick=()=>go("Support hub");
 hb("Notifications").onclick=()=>modal("Notifications",'<p class="mu">You have no new notifications.</p>',null);
 hb("Language").onclick=()=>modal("Language",`<label>Language</label><select id="lg"><option>English</option><option>Kiswahili</option><option>Français</option></select>`,()=>toast("Language saved (mock)"));
-hb("Apps").onclick=()=>modal("Tradex apps",`<div class="rw"><span>Tradex Terminal</span>${I("ext")}</div><div class="rw"><span>Tradex Trade app</span>${I("ext")}</div><div class="rw"><span>Tradex Academy</span>${I("ext")}</div>`,null);
+hb("Apps").onclick=()=>modal("Exness apps",`<div class="rw"><span>Exness Terminal</span>${I("ext")}</div><div class="rw"><span>Exness Trade app</span>${I("ext")}</div><div class="rw"><span>Exness Academy</span>${I("ext")}</div>`,null);
 $("#nav").addEventListener("click",e=>{if(e.target.closest(".ref"))go("Refer traders")});
 $("#cx").onclick=()=>{$("#cmsg").style.display="none"};
 $("#cfab").onclick=()=>toast("Assistant coming soon (mock)");
-$("#learn").onclick=()=>toast("Learn more (mock)");
-$("#complete").onclick=()=>go("Personal info");
 hyd();renderNav();render();
+const BRIDGE_DEALS=new Set();
+setInterval(()=>{
+ const demo=accts.find(x=>x.kind==="demo");
+ if(!demo)return;
+ fetch(`/api/demo/bridge?login=${encodeURIComponent(demo.id)}`)
+  .then(response=>response.ok?response.json():null)
+  .then(payload=>{
+   if(!payload||payload.accountKind!=="demo"||String(payload.login)!==String(demo.id))return;
+   if(typeof payload.balance==="number")demo.bal=payload.balance;
+   if(typeof payload.equity==="number")demo.bridgeEquity=payload.equity;
+   if(typeof payload.freeMargin==="number")demo.bridgeFreeMargin=payload.freeMargin;
+   if(typeof payload.profit==="number")demo.bridgeProfit=payload.profit;
+   if(Array.isArray(payload.positions))demo.bridgePositions=payload.positions;
+   if(Array.isArray(payload.pending))demo.bridgePending=payload.pending;
+   if(payload.deal){
+    const d=payload.deal;
+    const key=d.id+"-"+d.closeTime;
+    if(!BRIDGE_DEALS.has(key)){
+     BRIDGE_DEALS.add(key);
+     ORD.unshift(["#"+d.id,d.symbol,d.type==="buy"?"Buy":"Sell",d.volume,d.price.toFixed(d.symbol==="USDJPY"?3:5),d.closePrice.toFixed(d.symbol==="USDJPY"?3:5),d.profit,new Date(d.closeTime).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})]);
+    }
+   }
+   render();
+  }).catch(()=>{});
+},750);
 </script>
 </body>
 </html>
