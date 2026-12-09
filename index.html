@@ -208,13 +208,15 @@ const rnd=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join("");
 const mk=(type,kind,bal=0,lev="1:200")=>({id:"134"+rnd(6),type,kind,bal,lev,server:(kind==="real"?"Real":"Demo")+rnd(1),t:++seq,open:true,bridgePositions:[],bridgePending:[],bridgeProfit:0,bridgeEquity:bal,bridgeFreeMargin:bal});
 const accts=[mk("Standard","real"),mk("Standard","demo",10000)];
 let mt5Popup=null;
+let mt5Origin="";
 function openDemoTerminal(demo){
- const mt5Url=new URL("http://127.0.0.1:3000/");
+ const mt5Url=new URL("http://127.0.0.1:8081/");
  mt5Url.searchParams.set("exnessAccount","demo");
  mt5Url.searchParams.set("exnessLogin",demo.id);
  mt5Url.searchParams.set("exnessServer","Server-MT5"+demo.server);
  mt5Popup=window.open(mt5Url.toString(), "ExnessMT5Demo");
  if(!mt5Popup){toast("Allow pop-ups to open the MT5 Demo terminal.");return}
+ mt5Origin=mt5Url.origin;
  const request=()=>{if(mt5Popup&&!mt5Popup.closed)mt5Popup.postMessage({type:"exness-demo-account-request",accountKind:"demo",login:demo.id},"*")};
  setTimeout(request,500);
  setTimeout(request,1500);
@@ -225,7 +227,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 function render(){
   let a=accts.filter(x=>x.kind===tab);
   a.sort((x,y)=>sort==="new"?y.t-x.t:sort==="old"?x.t-y.t:y.bal-x.bal);
-  $("#tot").textContent=fmt(accts.filter(x=>x.kind==="real").reduce((s,x)=>s+x.bal,0))+" USD";
+  $("#tot").textContent=fmt(accts.filter(x=>x.kind===tab).reduce((s,x)=>s+x.bal,0))+" USD";
   $("#list").innerHTML=a.length?a.map(x=>{const [i,d]=fmt(x.bal).split(".");return `
   <div class="acct ${view==="grid"?"grid":""}" data-id="${x.id}">
    <div class="h"><div><span class="tag">MT5</span><span class="tag">${x.type}</span><span class="id"># ${x.id}</span> <span style="margin-left:6px">${x.type}</span></div>
@@ -330,8 +332,7 @@ const ords=()=>S.oh==="demo"?ORD:[];
 const tag=(t,c)=>`<span class="vp" style="background:var(--panel);color:${c||"var(--mute)"}">${t}</span>`;
 const note='<p class="mu">Sample data for layout only.</p>';
 window.addEventListener("message",event=>{
- const allowedOrigin=event.origin==="http://localhost:3000"||event.origin==="http://127.0.0.1:3000";
- if(!allowedOrigin||(mt5Popup&&event.source!==mt5Popup))return;
+ if(!mt5Popup||event.origin!==mt5Origin||event.source!==mt5Popup)return;
  const payload=event.data;
  if(!payload||payload.accountKind!=="demo"||payload.login===undefined)return;
  const demo=accts.find(x=>x.kind==="demo"&&String(x.id)==String(payload.login));
@@ -404,31 +405,6 @@ $("#nav").addEventListener("click",e=>{if(e.target.closest(".ref"))go("Refer tra
 $("#cx").onclick=()=>{$("#cmsg").style.display="none"};
 $("#cfab").onclick=()=>toast("Assistant coming soon (mock)");
 hyd();renderNav();render();
-const BRIDGE_DEALS=new Set();
-setInterval(()=>{
- const demo=accts.find(x=>x.kind==="demo");
- if(!demo)return;
- fetch(`/api/demo/bridge?login=${encodeURIComponent(demo.id)}`)
-  .then(response=>response.ok?response.json():null)
-  .then(payload=>{
-   if(!payload||payload.accountKind!=="demo"||String(payload.login)!==String(demo.id))return;
-   if(typeof payload.balance==="number")demo.bal=payload.balance;
-   if(typeof payload.equity==="number")demo.bridgeEquity=payload.equity;
-   if(typeof payload.freeMargin==="number")demo.bridgeFreeMargin=payload.freeMargin;
-   if(typeof payload.profit==="number")demo.bridgeProfit=payload.profit;
-   if(Array.isArray(payload.positions))demo.bridgePositions=payload.positions;
-   if(Array.isArray(payload.pending))demo.bridgePending=payload.pending;
-   if(payload.deal){
-    const d=payload.deal;
-    const key=d.id+"-"+d.closeTime;
-    if(!BRIDGE_DEALS.has(key)){
-     BRIDGE_DEALS.add(key);
-     ORD.unshift(["#"+d.id,d.symbol,d.type==="buy"?"Buy":"Sell",d.volume,d.price.toFixed(d.symbol==="USDJPY"?3:5),d.closePrice.toFixed(d.symbol==="USDJPY"?3:5),d.profit,new Date(d.closeTime).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})]);
-    }
-   }
-   render();
-  }).catch(()=>{});
-},750);
 </script>
 </body>
 </html>
