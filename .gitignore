@@ -2,4 +2,6 @@ node_modules/
 dist/
 .env
 .env.*
+.tradex-demo-accounts.json
+.tradex-demo-accounts.json.*.tmp
 *.log
