@@ -21,7 +21,7 @@ function makeResponse() {
 
 function setBridgeEnv() {
   process.env.SUPABASE_URL = "https://project.supabase.co";
-  process.env.SUPABASE_SERVICE_ROLE_KEY = "server-only-key";
+  process.env.SUPABASE_SECRET_KEY = "server-only-key";
   process.env.ALLOWED_ORIGINS = "https://simulator.example";
 }
 
@@ -35,7 +35,8 @@ test("public bridge reads the active demo login without a session", async () => 
   const requestedUrls = [];
   globalThis.fetch = async (url, options = {}) => {
     requestedUrls.push(url);
-    assert.equal(options.headers.Authorization, "Bearer server-only-key");
+    assert.equal(options.headers.apikey, "server-only-key");
+    assert.equal(options.headers.Authorization, undefined);
     return new Response(JSON.stringify([{ value: "12345" }]), { status: 200 });
   };
   const response = makeResponse();
@@ -74,11 +75,35 @@ test("public bridge accepts demo balance updates without a Supabase session", as
 
   assert.equal(response.statusCode, 200);
   assert.equal(requestUrl, "https://project.supabase.co/rest/v1/rpc/sync_demo_account");
-  assert.equal(requestOptions.headers.Authorization, "Bearer server-only-key");
+  assert.equal(requestOptions.headers.apikey, "server-only-key");
+  assert.equal(requestOptions.headers.Authorization, undefined);
   assert.deepEqual(JSON.parse(requestOptions.body), {
     p_login: "12345",
     p_payload: { accountKind: "demo", login: 12345, balance: 500, balanceUpdatedAt: 10 },
   });
+});
+
+test("public bridge keeps legacy service-role JWT compatibility", async () => {
+  process.env.SUPABASE_URL = "https://project.supabase.co";
+  delete process.env.SUPABASE_SECRET_KEY;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "legacy-service-role-jwt";
+  process.env.ALLOWED_ORIGINS = "https://simulator.example";
+  let requestOptions;
+  globalThis.fetch = async (_url, options = {}) => {
+    requestOptions = options;
+    return new Response(JSON.stringify([{ value: "12345" }]), { status: 200 });
+  };
+  const response = makeResponse();
+
+  await handler({
+    method: "GET",
+    url: "/api/demo/bridge?active=1",
+    headers: { origin: "https://simulator.example" },
+  }, response);
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(requestOptions.headers.apikey, "legacy-service-role-jwt");
+  assert.equal(requestOptions.headers.Authorization, "Bearer legacy-service-role-jwt");
 });
 
 test("public bridge rejects requests from unlisted browser origins", async () => {

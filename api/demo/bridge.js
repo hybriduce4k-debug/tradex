@@ -26,21 +26,28 @@ function applyCors(request, response) {
 
 function getSupabaseConfig() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secretKey = process.env.SUPABASE_SECRET_KEY;
+  const legacyServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = secretKey || legacyServiceRoleKey;
   if (!url || !key) throw new Error("Supabase bridge configuration is missing");
-  return { url: url.replace(/\/+$/, ""), key };
+  return {
+    url: url.replace(/\/+$/, ""),
+    key,
+    useLegacyAuthorization: !secretKey && Boolean(legacyServiceRoleKey),
+  };
 }
 
 async function supabaseRequest(path, options = {}) {
-  const { url, key } = getSupabaseConfig();
+  const { url, key, useLegacyAuthorization } = getSupabaseConfig();
+  const headers = {
+    apikey: key,
+    "Content-Type": "application/json",
+    ...options.headers,
+  };
+  if (useLegacyAuthorization) headers.Authorization = `Bearer ${key}`;
   const response = await fetch(`${url}/rest/v1${path}`, {
     ...options,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    headers,
   });
   const body = await response.text();
   if (!response.ok) {
