@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/server.js",
     "build": "node scripts/build.js",
-    "preview": "node scripts/server.js dist"
+    "preview": "node scripts/server.js dist",
+    "test": "node --test tests/bridge.test.js"
   }
 }

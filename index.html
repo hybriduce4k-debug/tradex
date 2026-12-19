@@ -205,7 +205,7 @@ const I=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>
 const hyd=()=>document.querySelectorAll("[data-i]").forEach(e=>{e.innerHTML=I(e.dataset.i)});
 let tab="real",view="list",sort="new",seq=0;
 const rnd=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join("");
-const mk=(type,kind,bal=0,lev="1:200")=>({id:"134"+rnd(6),type,kind,bal,lev,server:(kind==="real"?"Real":"Demo")+rnd(1),t:++seq,open:true,bridgePositions:[],bridgePending:[],bridgeProfit:0,bridgeEquity:bal,bridgeFreeMargin:bal});
+const mk=(type,kind,bal=0,lev="1:200")=>({id:"134"+rnd(6),type,kind,bal,lev,server:(kind==="real"?"Real":"Demo")+rnd(1),t:++seq,open:true,bridgePositions:[],bridgePending:[],bridgeProfit:0,bridgeEquity:bal,bridgeFreeMargin:bal,balanceUpdatedAt:0});
 const demoAccountsKey="tradex-demo-accounts-v1";
 function loadDemoAccounts(){
  try{
@@ -215,7 +215,7 @@ function loadDemoAccounts(){
    const base=mk(typeof x.type==="string"?x.type:"Standard","demo",x.bal,typeof x.lev==="string"?x.lev:"1:200");
    base.id=x.id;base.server=typeof x.server==="string"?x.server:base.server;base.t=Number.isSafeInteger(x.t)?x.t:base.t;base.open=typeof x.open==="boolean"?x.open:true;
    base.bridgePositions=Array.isArray(x.bridgePositions)?x.bridgePositions:[];base.bridgePending=Array.isArray(x.bridgePending)?x.bridgePending:[];
-   base.bridgeProfit=Number.isFinite(x.bridgeProfit)?x.bridgeProfit:0;base.bridgeEquity=Number.isFinite(x.bridgeEquity)?x.bridgeEquity:x.bal;base.bridgeFreeMargin=Number.isFinite(x.bridgeFreeMargin)?x.bridgeFreeMargin:x.bal;
+   base.bridgeProfit=Number.isFinite(x.bridgeProfit)?x.bridgeProfit:0;base.bridgeEquity=Number.isFinite(x.bridgeEquity)?x.bridgeEquity:x.bal;base.bridgeFreeMargin=Number.isFinite(x.bridgeFreeMargin)?x.bridgeFreeMargin:x.bal;base.balanceUpdatedAt=Number.isFinite(x.balanceUpdatedAt)?x.balanceUpdatedAt:0;
    seq=Math.max(seq,base.t);return base
   });
   const activeLogin=accounts.some(x=>x.id===saved.activeLogin)?saved.activeLogin:accounts[0]?.id||null;
@@ -235,6 +235,7 @@ function saveDemoAccounts(){
 function applyDemoState(demo,payload){
  let changed=false;
  if(typeof payload.balance==="number"&&demo.bal!==payload.balance){demo.bal=payload.balance;changed=true}
+ if(Number.isFinite(payload.balanceUpdatedAt)&&demo.balanceUpdatedAt!==payload.balanceUpdatedAt){demo.balanceUpdatedAt=payload.balanceUpdatedAt;changed=true}
  if(typeof payload.equity==="number"&&demo.bridgeEquity!==payload.equity){demo.bridgeEquity=payload.equity;changed=true}
  if(typeof payload.freeMargin==="number"&&demo.bridgeFreeMargin!==payload.freeMargin){demo.bridgeFreeMargin=payload.freeMargin;changed=true}
  if(typeof payload.profit==="number"&&demo.bridgeProfit!==payload.profit){demo.bridgeProfit=payload.profit;changed=true}
@@ -245,32 +246,67 @@ function applyDemoState(demo,payload){
 function activateDemoAccount(demo){
  activeDemoLogin=demo.id;
  saveDemoAccounts();
- void refreshDemoBridge(demo).catch(error=>console.warn("TradeX Demo sync request failed:",error));
+ void refreshDemoBridge(demo,true).catch(error=>console.warn("TradeX Demo sync request failed:",error));
 }
-async function refreshDemoBridge(demo){
- const response=await fetch(`${bridgeApi}?login=${encodeURIComponent(demo.id)}`,{cache:"no-store"});
+async function publishDemoState(demo){
+ if(!Number.isFinite(demo.balanceUpdatedAt)||demo.balanceUpdatedAt<=0)demo.balanceUpdatedAt=Date.now();
+ const response=await fetch(bridgeApi,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+   accountKind:"demo",login:Number(demo.id),balance:demo.bal,balanceUpdatedAt:demo.balanceUpdatedAt,
+   equity:demo.bridgeEquity,freeMargin:demo.bridgeFreeMargin,profit:demo.bridgeProfit,
+   positions:demo.bridgePositions,pending:demo.bridgePending
+  })
+ });
+ if(!response.ok)throw new Error(`Demo sync update failed (${response.status})`);
+ const saved=await response.json();
+ if(Number.isFinite(saved.balanceUpdatedAt)){
+  if(saved.balanceUpdatedAt>demo.balanceUpdatedAt)applyDemoState(demo,saved);
+  else demo.balanceUpdatedAt=saved.balanceUpdatedAt;
+ }
+ saveDemoAccounts();
+}
+let demoPublishTimer=null;
+function publishLocalDemo(demo){
+ if(demo.id!==activeDemoLogin)return;
+ demo.balanceUpdatedAt=Math.max(Date.now(),(Number.isFinite(demo.balanceUpdatedAt)?demo.balanceUpdatedAt:0)+1);
+ clearTimeout(demoPublishTimer);
+ demoPublishTimer=setTimeout(()=>{
+  demoPublishTimer=null;
+  void publishDemoState(demo).catch(error=>console.warn("Could not publish the TradeX Demo account:",error));
+ },300);
+}
+async function refreshDemoBridge(demo,activate=false){
+ const readMode=activate?"":"&readOnly=1";
+ const response=await fetch(`${bridgeApi}?login=${encodeURIComponent(demo.id)}${readMode}`,{cache:"no-store"});
  if(!response.ok)throw new Error(`Demo sync failed (${response.status})`);
  const payload=await response.json();
  if(payload.persisted)applyDemoState(demo,payload);
+ else await publishDemoState(demo);
 }
 async function initializeDemoBridge(){
- const demo=accts.find(x=>x.kind==="demo");
+ let demo=accts.find(x=>x.kind==="demo");
  if(!demo)return;
- if(activeDemoLogin){
-  try{await refreshDemoBridge(accts.find(x=>x.id===activeDemoLogin)||demo)}
-  catch(error){console.warn("Could not refresh the saved TradeX Demo account:",error)}
-  return
- }
  try{
   const response=await fetch(`${bridgeApi}?active=1`,{cache:"no-store"});
   if(!response.ok)throw new Error(`Demo account lookup failed (${response.status})`);
   const active=await response.json();
-  if(typeof active.login==="string"&&/^\d{1,20}$/.test(active.login))demo.id=active.login;
-  activeDemoLogin=demo.id;saveDemoAccounts();
-  await refreshDemoBridge(demo);render();
+  if(typeof active.login==="string"&&/^\d{1,20}$/.test(active.login)){
+   demo=accts.find(x=>x.kind==="demo"&&x.id===active.login)||demo;
+   demo.id=active.login;
+   activeDemoLogin=active.login;
+   saveDemoAccounts();
+   await refreshDemoBridge(demo);
+  }else{
+   demo=accts.find(x=>x.kind==="demo"&&x.id===activeDemoLogin)||demo;
+   activeDemoLogin=demo.id;saveDemoAccounts();
+   await refreshDemoBridge(demo,true);
+  }
+  render();
  }catch(error){
   console.warn("Could not restore the active TradeX Demo account:",error);
-  activeDemoLogin=demo.id;saveDemoAccounts();
+  if(!activeDemoLogin){activeDemoLogin=demo.id;saveDemoAccounts()}
  }
 }
 void initializeDemoBridge();
@@ -342,9 +378,9 @@ $("#list").onclick=e=>{
     const p=$("#f1").value;if(p.length<8)return"Use at least 8 characters.";if(p!==$("#f2").value)return"Passwords don’t match.";toast("Password updated")});
   else if(a==="transfer"){const o=accts.filter(y=>y.id!==x.id&&y.kind===x.kind);
     modal("Transfer",`<label>To account</label><select id="f1">${o.map(y=>`<option value="${y.id}">#${y.id}</option>`).join("")}</select><label>Amount (USD)</label><input id="f2" type="number" min="0" step="0.01">`,()=>{
-      const v=+$("#f2").value,t=accts.find(y=>y.id===$("#f1").value);if(!t)return"No other account to transfer to.";if(!(v>0)||v>x.bal)return"Enter a valid amount within your balance.";x.bal-=v;t.bal+=v;saveDemoAccounts();logTx("Transfer",x.id,t.id,v);render();toast("Transferred "+fmt(v)+" USD")})}
+      const v=+$("#f2").value,t=accts.find(y=>y.id===$("#f1").value);if(!t)return"No other account to transfer to.";if(!(v>0)||v>x.bal)return"Enter a valid amount within your balance.";x.bal-=v;t.bal+=v;saveDemoAccounts();const active=accts.find(y=>y.id===activeDemoLogin);if(active&&(active===x||active===t))publishLocalDemo(active);logTx("Transfer",x.id,t.id,v);render();toast("Transferred "+fmt(v)+" USD")})}
   else modal(a==="deposit"?"Deposit":"Withdraw",`<label>Amount (USD)</label><input id="f1" type="number" min="0" step="0.01">`,()=>{
-      const v=+$("#f1").value;if(!(v>0))return"Enter a valid amount.";if(a==="withdraw"&&v>x.bal)return"Insufficient funds.";x.bal+=a==="deposit"?v:-v;saveDemoAccounts();render();toast((a==="deposit"?"Deposited ":"Withdrew ")+fmt(v)+" USD")});
+      const v=+$("#f1").value;if(!(v>0))return"Enter a valid amount.";if(a==="withdraw"&&v>x.bal)return"Insufficient funds.";x.bal+=a==="deposit"?v:-v;saveDemoAccounts();if(x.kind==="demo")publishLocalDemo(x);render();toast((a==="deposit"?"Deposited ":"Withdrew ")+fmt(v)+" USD")});
 };
 const MENU=[
 {k:"Trading",i:"candles",c:[["Accounts"],["Performance"],["Order history"],["Exness Terminal","ext"]]},
@@ -408,22 +444,22 @@ window.addEventListener("message",event=>{
  if(!payload||payload.accountKind!=="demo"||payload.login===undefined)return;
  const demo=accts.find(x=>x.kind==="demo"&&String(x.id)==String(payload.login));
  if(!demo)return;
+ let changed=false;
  if(typeof payload.balance==="number"){
-  demo.bal=payload.balance;
-  if(typeof payload.equity==="number")demo.bridgeEquity=payload.equity;
-  if(typeof payload.freeMargin==="number")demo.bridgeFreeMargin=payload.freeMargin;
-  if(typeof payload.profit==="number")demo.bridgeProfit=payload.profit;
+  if(demo.bal!==payload.balance){demo.bal=payload.balance;changed=true}
+  if(typeof payload.equity==="number"&&demo.bridgeEquity!==payload.equity){demo.bridgeEquity=payload.equity;changed=true}
+  if(typeof payload.freeMargin==="number"&&demo.bridgeFreeMargin!==payload.freeMargin){demo.bridgeFreeMargin=payload.freeMargin;changed=true}
+  if(typeof payload.profit==="number"&&demo.bridgeProfit!==payload.profit){demo.bridgeProfit=payload.profit;changed=true}
  }
- if(Array.isArray(payload.positions))demo.bridgePositions=payload.positions;
- if(Array.isArray(payload.pending))demo.bridgePending=payload.pending;
+ if(Array.isArray(payload.positions)&&JSON.stringify(demo.bridgePositions)!==JSON.stringify(payload.positions)){demo.bridgePositions=payload.positions;changed=true}
+ if(Array.isArray(payload.pending)&&JSON.stringify(demo.bridgePending)!==JSON.stringify(payload.pending)){demo.bridgePending=payload.pending;changed=true}
  if(payload.type==="exness-demo-deal-closed"&&payload.deal){
   const d=payload.deal;
   ORD.unshift(["#"+d.id,d.symbol,d.type==="buy"?"Buy":"Sell",d.volume,d.price.toFixed(d.symbol==="USDJPY"?3:5),d.closePrice.toFixed(d.symbol==="USDJPY"?3:5),d.profit,new Date(d.closeTime).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})]);
   toast("Demo trade closed: "+(d.profit>=0?"+":"")+fmt(d.profit)+" USD");
  }
  if(payload.type==="exness-demo-order-opened")toast("Demo order opened in MT5");
- saveDemoAccounts();
- render();
+ if(changed){saveDemoAccounts();publishLocalDemo(demo);render()}
 });
 const PAGES={
 Performance:()=>{const o=ords(),p=o.reduce((s,x)=>s+x[6],0),w=o.filter(x=>x[6]>0).length,vol=o.reduce((s,x)=>s+x[3],0),mx=Math.max(1,...o.map(x=>Math.abs(x[6])));
@@ -450,7 +486,7 @@ function obClick(e){
  const a=e.target.closest("[data-act]");if(!a)return 0;const k=a.dataset.act;
  if(k==="xfer"){const f=accts.find(x=>x.id===$("#tf1").value),t=accts.find(x=>x.id===$("#tf2").value),v=+$("#tf3").value,er=$("#tfe");
   er.textContent=f.id===t.id?"Choose two different accounts.":f.kind==="real"||t.kind==="real"?"Blocked: Real account transfers are not available in paper-trading mode.":f.kind!==t.kind?"Real and demo accounts can’t exchange funds.":(!(v>0)||v>f.bal)?"Enter a valid amount within the balance.":"";
-  if(er.textContent)return 1;f.bal-=v;t.bal+=v;logTx("Transfer",f.id,t.id,v);render();go("Transaction history");toast("Transferred "+fmt(v)+" USD")}
+  if(er.textContent)return 1;f.bal-=v;t.bal+=v;saveDemoAccounts();const active=accts.find(a=>a.id===activeDemoLogin);if(active&&(active===f||active===t))publishLocalDemo(active);logTx("Transfer",f.id,t.id,v);render();go("Transaction history");toast("Transferred "+fmt(v)+" USD")}
  else if(k==="ticket")modal("Create ticket",`<label>Subject</label><input id="tks"><label>Message</label><input id="tkm">`,()=>{const t=$("#tks").value.trim();if(!t)return"Add a subject.";TK.unshift(["#"+(1000+TK.length+1),t,"Open"]);renderOther(cur);toast("Ticket created")});
  else if(k==="psave"){PF.forEach(f=>PI[f[1]]=$("#p_"+f[1]).value.trim());renderOther(cur);toast("Profile saved")}
  else if(k==="sw"){SEC.t=!SEC.t;renderOther(cur)}
