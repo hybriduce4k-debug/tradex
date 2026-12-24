@@ -75,7 +75,7 @@ async function setActiveLogin(login) {
 
 async function readAccount(login) {
   const rows = await supabaseRequest(
-    `/demo_accounts?login=eq.${encodeURIComponent(login)}&select=state`,
+    `/demo_bridge_accounts?login=eq.${encodeURIComponent(login)}&select=state`,
   );
   const state = rows?.[0]?.state;
   if (!state || typeof state !== "object" || Array.isArray(state)) return null;
@@ -170,7 +170,7 @@ export default async function handler(request, response) {
       return;
     }
 
-    const result = await supabaseRequest("/rpc/sync_demo_account", {
+    const result = await supabaseRequest("/rpc/sync_demo_bridge_account", {
       method: "POST",
       body: JSON.stringify({
         p_login: String(payload.login),

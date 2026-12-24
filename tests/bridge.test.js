@@ -55,6 +55,33 @@ test("public bridge reads the active demo login without a session", async () => 
   assert.equal(response.headers["Access-Control-Allow-Origin"], "https://simulator.example");
 });
 
+test("public bridge reads snapshots from its dedicated table", async () => {
+  setBridgeEnv();
+  let requestUrl = "";
+  globalThis.fetch = async (url) => {
+    requestUrl = url;
+    return new Response(JSON.stringify([{ state: { login: "12345", balance: 500 } }]), { status: 200 });
+  };
+  const response = makeResponse();
+
+  await handler({
+    method: "GET",
+    url: "/api/demo/bridge?login=12345&readOnly=1",
+    headers: { origin: "https://simulator.example" },
+  }, response);
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(JSON.parse(response.body), {
+    login: "12345",
+    balance: 500,
+    persisted: true,
+  });
+  assert.equal(
+    requestUrl,
+    "https://project.supabase.co/rest/v1/demo_bridge_accounts?login=eq.12345&select=state",
+  );
+});
+
 test("public bridge accepts demo balance updates without a Supabase session", async () => {
   setBridgeEnv();
   let requestUrl = "";
@@ -74,7 +101,7 @@ test("public bridge accepts demo balance updates without a Supabase session", as
   }, response);
 
   assert.equal(response.statusCode, 200);
-  assert.equal(requestUrl, "https://project.supabase.co/rest/v1/rpc/sync_demo_account");
+  assert.equal(requestUrl, "https://project.supabase.co/rest/v1/rpc/sync_demo_bridge_account");
   assert.equal(requestOptions.headers.apikey, "server-only-key");
   assert.equal(requestOptions.headers.Authorization, undefined);
   assert.deepEqual(JSON.parse(requestOptions.body), {

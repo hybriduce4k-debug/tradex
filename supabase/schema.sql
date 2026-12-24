@@ -1,4 +1,4 @@
-create table if not exists public.demo_accounts (
+create table if not exists public.demo_bridge_accounts (
   login text primary key check (login ~ '^[0-9]{1,20}$'),
   state jsonb not null,
   updated_at bigint not null
@@ -9,15 +9,15 @@ create table if not exists public.demo_bridge_settings (
   value text not null
 );
 
-alter table public.demo_accounts enable row level security;
+alter table public.demo_bridge_accounts enable row level security;
 alter table public.demo_bridge_settings enable row level security;
 
-revoke all on public.demo_accounts from anon, authenticated;
+revoke all on public.demo_bridge_accounts from anon, authenticated;
 revoke all on public.demo_bridge_settings from anon, authenticated;
-grant all on public.demo_accounts to service_role;
+grant all on public.demo_bridge_accounts to service_role;
 grant all on public.demo_bridge_settings to service_role;
 
-create or replace function public.sync_demo_account(p_login text, p_payload jsonb)
+create or replace function public.sync_demo_bridge_account(p_login text, p_payload jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -38,7 +38,7 @@ begin
     raise exception 'Invalid Demo account update';
   end if;
 
-  insert into public.demo_accounts(login, state, updated_at)
+  insert into public.demo_bridge_accounts(login, state, updated_at)
   values (
     p_login,
     jsonb_build_object(
@@ -57,7 +57,7 @@ begin
   on conflict (login) do nothing;
 
   select state into previous_state
-  from public.demo_accounts
+  from public.demo_bridge_accounts
   where login = p_login
   for update;
 
@@ -88,7 +88,7 @@ begin
     'updatedAt', now_version
   );
 
-  update public.demo_accounts
+  update public.demo_bridge_accounts
   set state = next_state, updated_at = now_version
   where login = p_login;
 
@@ -96,5 +96,5 @@ begin
 end;
 $$;
 
-revoke all on function public.sync_demo_account(text, jsonb) from public, anon, authenticated;
-grant execute on function public.sync_demo_account(text, jsonb) to service_role;
+revoke all on function public.sync_demo_bridge_account(text, jsonb) from public, anon, authenticated;
+grant execute on function public.sync_demo_bridge_account(text, jsonb) to service_role;
