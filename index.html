@@ -153,7 +153,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <div style="flex:1;min-width:0">
 <main id="accView">
 <div class="top"><h1>My accounts</h1><button id="create"><i class="ii" data-i="plus"></i>Create account</button></div>
-<div class="row"><div class="seg"><button class="on" data-t="real">Demo</button><button data-t="demo">Real</button></div>
+<div class="row"><div class="seg"><button data-t="demo">Demo</button><button class="on" data-t="real">Real</button></div>
 <div class="tools"><div class="sel"><i class="ii" data-i="sort"></i><select id="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="bal">Highest balance</option></select><span class="cd"><i class="ii" data-i="down"></i></span></div>
 <div class="seg v"><button class="on" id="vl" title="List"><i class="ii" data-i="list"></i></button><button id="vg" title="Grid"><i class="ii" data-i="gridv"></i></button></div></div></div>
 <div id="list"></div>
@@ -207,6 +207,7 @@ let tab="real",view="list",sort="new",seq=0;
 const rnd=n=>Array.from({length:n},()=>Math.floor(Math.random()*10)).join("");
 const mk=(type,kind,bal=0,lev="1:200")=>({id:"134"+rnd(6),type,kind,bal,lev,server:(kind==="real"?"Real":"Demo")+rnd(1),t:++seq,open:true,bridgePositions:[],bridgePending:[],bridgeProfit:0,bridgeEquity:bal,bridgeFreeMargin:bal,balanceUpdatedAt:0});
 const demoAccountsKey="tradex-demo-accounts-v1";
+const realAccountKey="tradex-mt5-real-v1";
 function loadDemoAccounts(){
  try{
   const saved=JSON.parse(localStorage.getItem(demoAccountsKey)||"null");
@@ -222,8 +223,26 @@ function loadDemoAccounts(){
   return{accounts,activeLogin}
  }catch(error){console.warn("Could not read saved Demo accounts:",error);return{accounts:[],activeLogin:null}}
 }
+function loadSyncedRealAccount(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(realAccountKey)||"null");
+  if(!saved||typeof saved!=="object"||Array.isArray(saved)||!Number.isFinite(saved.bal))return null;
+  const real=mk(typeof saved.type==="string"?saved.type:"Standard","real",saved.bal,typeof saved.lev==="string"?saved.lev:"1:200");
+  if(typeof saved.id==="string"&&/^\d{1,20}$/.test(saved.id))real.id=saved.id;
+  if(typeof saved.server==="string")real.server=saved.server;
+  if(Number.isSafeInteger(saved.t))real.t=saved.t;
+  if(typeof saved.open==="boolean")real.open=saved.open;
+  real.bridgePositions=Array.isArray(saved.bridgePositions)?saved.bridgePositions:[];
+  real.bridgePending=Array.isArray(saved.bridgePending)?saved.bridgePending:[];
+  real.bridgeProfit=Number.isFinite(saved.bridgeProfit)?saved.bridgeProfit:0;
+  real.bridgeEquity=Number.isFinite(saved.bridgeEquity)?saved.bridgeEquity:saved.bal;
+  real.bridgeFreeMargin=Number.isFinite(saved.bridgeFreeMargin)?saved.bridgeFreeMargin:saved.bal;
+  real.balanceUpdatedAt=Number.isFinite(saved.balanceUpdatedAt)?saved.balanceUpdatedAt:0;
+  seq=Math.max(seq,real.t);return real
+ }catch(error){console.warn("Could not read saved MT5 Real account:",error);return null}
+}
 const restoredDemoAccounts=loadDemoAccounts();
-const accts=[mk("Standard","real"),...(restoredDemoAccounts.accounts.length?restoredDemoAccounts.accounts:[mk("Standard","demo",10000)])];
+const accts=[loadSyncedRealAccount()||mk("Standard","real"),...(restoredDemoAccounts.accounts.length?restoredDemoAccounts.accounts:[mk("Standard","demo",10000)])];
 const bridgeApi="/api/demo/bridge";
 let activeDemoLogin=restoredDemoAccounts.activeLogin;
 let mt5Popup=null;
@@ -232,16 +251,22 @@ function saveDemoAccounts(){
  try{localStorage.setItem(demoAccountsKey,JSON.stringify({activeLogin:activeDemoLogin,accounts:accts.filter(x=>x.kind==="demo")}))}
  catch(error){console.warn("Could not save Demo accounts:",error)}
 }
-function applyDemoState(demo,payload){
+function saveSyncedRealAccount(real){
+ try{localStorage.setItem(realAccountKey,JSON.stringify(real))}
+ catch(error){console.warn("Could not save the synced MT5 Real account:",error)}
+}
+function applySyncedRealState(payload){
+ const real=accts.find(x=>x.kind==="real");
+ if(!real)return;
  let changed=false;
- if(typeof payload.balance==="number"&&demo.bal!==payload.balance){demo.bal=payload.balance;changed=true}
- if(Number.isFinite(payload.balanceUpdatedAt)&&demo.balanceUpdatedAt!==payload.balanceUpdatedAt){demo.balanceUpdatedAt=payload.balanceUpdatedAt;changed=true}
- if(typeof payload.equity==="number"&&demo.bridgeEquity!==payload.equity){demo.bridgeEquity=payload.equity;changed=true}
- if(typeof payload.freeMargin==="number"&&demo.bridgeFreeMargin!==payload.freeMargin){demo.bridgeFreeMargin=payload.freeMargin;changed=true}
- if(typeof payload.profit==="number"&&demo.bridgeProfit!==payload.profit){demo.bridgeProfit=payload.profit;changed=true}
- if(Array.isArray(payload.positions)&&JSON.stringify(demo.bridgePositions)!==JSON.stringify(payload.positions)){demo.bridgePositions=payload.positions;changed=true}
- if(Array.isArray(payload.pending)&&JSON.stringify(demo.bridgePending)!==JSON.stringify(payload.pending)){demo.bridgePending=payload.pending;changed=true}
- if(changed){saveDemoAccounts();render()}
+ if(typeof payload.balance==="number"&&real.bal!==payload.balance){real.bal=payload.balance;changed=true}
+ if(Number.isFinite(payload.balanceUpdatedAt)&&real.balanceUpdatedAt!==payload.balanceUpdatedAt){real.balanceUpdatedAt=payload.balanceUpdatedAt;changed=true}
+ if(typeof payload.equity==="number"&&real.bridgeEquity!==payload.equity){real.bridgeEquity=payload.equity;changed=true}
+ if(typeof payload.freeMargin==="number"&&real.bridgeFreeMargin!==payload.freeMargin){real.bridgeFreeMargin=payload.freeMargin;changed=true}
+ if(typeof payload.profit==="number"&&real.bridgeProfit!==payload.profit){real.bridgeProfit=payload.profit;changed=true}
+ if(Array.isArray(payload.positions)&&JSON.stringify(real.bridgePositions)!==JSON.stringify(payload.positions)){real.bridgePositions=payload.positions;changed=true}
+ if(Array.isArray(payload.pending)&&JSON.stringify(real.bridgePending)!==JSON.stringify(payload.pending)){real.bridgePending=payload.pending;changed=true}
+ if(changed){saveSyncedRealAccount(real);render()}
 }
 function activateDemoAccount(demo){
  activeDemoLogin=demo.id;
@@ -262,7 +287,7 @@ async function publishDemoState(demo){
  if(!response.ok)throw new Error(`Demo sync update failed (${response.status})`);
  const saved=await response.json();
  if(Number.isFinite(saved.balanceUpdatedAt)){
-  if(saved.balanceUpdatedAt>demo.balanceUpdatedAt)applyDemoState(demo,saved);
+  if(saved.balanceUpdatedAt>demo.balanceUpdatedAt)applySyncedRealState(saved);
   else demo.balanceUpdatedAt=saved.balanceUpdatedAt;
  }
  saveDemoAccounts();
@@ -282,7 +307,7 @@ async function refreshDemoBridge(demo,activate=false){
  const response=await fetch(`${bridgeApi}?login=${encodeURIComponent(demo.id)}${readMode}`,{cache:"no-store"});
  if(!response.ok)throw new Error(`Demo sync failed (${response.status})`);
  const payload=await response.json();
- if(payload.persisted)applyDemoState(demo,payload);
+ if(payload.persisted)applySyncedRealState(payload);
  else await publishDemoState(demo);
 }
 async function initializeDemoBridge(){
@@ -317,13 +342,14 @@ setInterval(()=>{
 function openDemoTerminal(demo){
  activateDemoAccount(demo);
  const mt5Url=new URL("http://127.0.0.1:8081/");
- mt5Url.searchParams.set("exnessAccount","demo");
- mt5Url.searchParams.set("exnessLogin",demo.id);
- mt5Url.searchParams.set("exnessServer","Server-MT5"+demo.server);
+ mt5Url.searchParams.set("tradexAccount","demo");
+ mt5Url.searchParams.set("tradexLogin",demo.id);
+ mt5Url.searchParams.set("tradexServer","Server-MT5"+demo.server);
+ mt5Url.searchParams.set("tradexOrigin",window.location.origin);
  mt5Popup=window.open(mt5Url.toString(), "ExnessMT5Demo");
  if(!mt5Popup){toast("Allow pop-ups to open the MT5 Demo terminal.");return}
  mt5Origin=mt5Url.origin;
- const request=()=>{if(mt5Popup&&!mt5Popup.closed)mt5Popup.postMessage({type:"exness-demo-account-request",accountKind:"demo",login:demo.id},"*")};
+ const request=()=>{if(mt5Popup&&!mt5Popup.closed)mt5Popup.postMessage({type:"tradex-demo-account-request",accountKind:"demo",login:demo.id},mt5Origin)};
  setTimeout(request,500);
  setTimeout(request,1500);
  toast("Opened Exness Demo in the MT5 paper terminal");
@@ -444,22 +470,13 @@ window.addEventListener("message",event=>{
  if(!payload||payload.accountKind!=="demo"||payload.login===undefined)return;
  const demo=accts.find(x=>x.kind==="demo"&&String(x.id)==String(payload.login));
  if(!demo)return;
- let changed=false;
- if(typeof payload.balance==="number"){
-  if(demo.bal!==payload.balance){demo.bal=payload.balance;changed=true}
-  if(typeof payload.equity==="number"&&demo.bridgeEquity!==payload.equity){demo.bridgeEquity=payload.equity;changed=true}
-  if(typeof payload.freeMargin==="number"&&demo.bridgeFreeMargin!==payload.freeMargin){demo.bridgeFreeMargin=payload.freeMargin;changed=true}
-  if(typeof payload.profit==="number"&&demo.bridgeProfit!==payload.profit){demo.bridgeProfit=payload.profit;changed=true}
- }
- if(Array.isArray(payload.positions)&&JSON.stringify(demo.bridgePositions)!==JSON.stringify(payload.positions)){demo.bridgePositions=payload.positions;changed=true}
- if(Array.isArray(payload.pending)&&JSON.stringify(demo.bridgePending)!==JSON.stringify(payload.pending)){demo.bridgePending=payload.pending;changed=true}
- if(payload.type==="exness-demo-deal-closed"&&payload.deal){
+ applySyncedRealState(payload);
+ if(payload.type==="tradex-demo-deal-closed"&&payload.deal){
   const d=payload.deal;
   ORD.unshift(["#"+d.id,d.symbol,d.type==="buy"?"Buy":"Sell",d.volume,d.price.toFixed(d.symbol==="USDJPY"?3:5),d.closePrice.toFixed(d.symbol==="USDJPY"?3:5),d.profit,new Date(d.closeTime).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})]);
   toast("Demo trade closed: "+(d.profit>=0?"+":"")+fmt(d.profit)+" USD");
  }
- if(payload.type==="exness-demo-order-opened")toast("Demo order opened in MT5");
- if(changed){saveDemoAccounts();publishLocalDemo(demo);render()}
+ if(payload.type==="tradex-demo-order-opened")toast("Demo order opened in MT5");
 });
 const PAGES={
 Performance:()=>{const o=ords(),p=o.reduce((s,x)=>s+x[6],0),w=o.filter(x=>x[6]>0).length,vol=o.reduce((s,x)=>s+x[3],0),mx=Math.max(1,...o.map(x=>Math.abs(x[6])));
